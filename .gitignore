@@ -1,0 +1,53 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+coverage/
+coverage.xml
+
+# Node.js
+node_modules/
+dist/
+.vite/
+
+# Secrets
+.env
+.env.*
+*.env
+.envrc
+.envrc.*
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+!/.env.example
+!/frontend/.env.example
+
+# IDE
+.vscode/
+.idea/
+.cache/
+.codex/
+.agents/
+.aws/
+.direnv/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db

@@ -1,0 +1,55 @@
+name: Disposable PostgreSQL integration
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.2-pg17-bookworm@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
+        env:
+          POSTGRES_DB: clientlaunch_ci
+          POSTGRES_USER: clientlaunch_ci_admin
+          POSTGRES_PASSWORD: clientlaunch-ci-admin-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U clientlaunch_ci_admin -d clientlaunch_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './backend[test]'
+      - name: Verify isolated PDF parsing on Linux
+        run: python -m pytest backend/tests/test_pdf_parser.py -q
+      - name: Verify upload, Storage, and authentication offline
+        run: >-
+          python -m pytest backend/tests/test_document_upload.py backend/tests/test_document_storage.py
+          backend/tests/test_authentication.py backend/tests/test_manager_authorization.py -q
+      - name: Verify contract persistence migration SQL offline
+        run: python -m pytest backend/tests/test_contract_persistence_migration.py backend/tests/test_contract_persistence.py -q
+      - name: Verify M4 and final integration provider guards offline
+        run: >-
+          python -m pytest backend/tests/test_grounded_planning.py backend/tests/test_m4_api.py
+          backend/tests/test_verify_m4.py backend/tests/test_verify_integration.py
+          backend/tests/test_groq_generation.py -q
+      - name: Verify staffing graph, scheduling and project migration offline
+        run: python -m pytest backend/tests/test_staffing.py -q
+      - name: Verify clarification, communication and Brevo guards offline
+        run: python -m pytest backend/tests/test_communication.py backend/tests/test_brevo.py -q
+      - name: Run disposable PostgreSQL tests
+        env:
+          CLIENTLAUNCH_CI_DISPOSABLE: '1'
+          CLIENTLAUNCH_CI_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: python -m pytest backend/tests -q -m postgres_integration
