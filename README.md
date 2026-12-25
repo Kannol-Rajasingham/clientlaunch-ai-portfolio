@@ -4,6 +4,10 @@
 
 ClientLaunch AI helps delivery managers turn signed statements of work into approved, staffed projects. It extracts contract obligations with page evidence, drafts a plan grounded in company knowledge, checks team capacity, and creates the project after a manager approves the exact staffed revision. The demo uses a fictional consultancy and synthetic contracts.
 
+## Repository context
+
+This repository is the official, sanitized public portfolio release of ClientLaunch AI. The original private development repository preserves the complete incremental development history. I can walk through the engineering process and original history during technical interviews on request.
+
 [Live workspace](https://clientlaunch-ai-web.onrender.com) · [Backend health](https://clientlaunch-ai.onrender.com/api/v1/health) · [Architecture](docs/architecture.md) · [Demo walkthrough and deployment](docs/portfolio-release.md)
 
 The hosted demonstration is access-controlled and uses synthetic data. It is not intended for unrestricted public inputs. An authorized manager account is required. The health endpoint is public. [Security and dependency advisories](SECURITY.md)
